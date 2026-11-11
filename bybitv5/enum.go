@@ -327,3 +327,13 @@ const (
 	TradeCrossMargin    TradeMode = 0
 	TradeIsolatedMargin TradeMode = 1
 )
+
+// Universal transfer status
+type TransferStatus string
+
+const (
+	TransferSuccess TransferStatus = "SUCCESS"
+	TransferPending TransferStatus = "PENDING"
+	TransferFailed  TransferStatus = "FAILED"
+	TransferUnknown TransferStatus = "STATUS_UNKNOWN"
+)

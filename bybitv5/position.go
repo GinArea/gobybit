@@ -77,3 +77,32 @@ func (o SwitchPositionMode) Do(c *Client) Response[bool] {
 func (o *Client) SwitchPositionMode(v SwitchPositionMode) Response[bool] {
 	return v.Do(o)
 }
+
+// Set Leverage
+// https://bybit-exchange.github.io/docs/v5/position/leverage
+//
+// In one-way mode, and in hedge mode with cross margin, buyLeverage must
+// equal sellLeverage. The exchange answers with an error when the value
+// is already set (see Error.LeverageNotModified).
+//
+//	category     Required string Product type. linear, inverse
+//	symbol       Required string Symbol name, uppercase only
+//	buyLeverage  Required string [1, max leverage of the symbol]
+//	sellLeverage Required string [1, max leverage of the symbol]
+type SetLeverage struct {
+	Category     Category
+	Symbol       string
+	BuyLeverage  string
+	SellLeverage string
+}
+
+func (o SetLeverage) Do(c *Client) Response[bool] {
+	// the endpoint returns an empty result object
+	return Post(c.position(), "set-leverage", o, func(struct{}) (bool, error) {
+		return true, nil
+	})
+}
+
+func (o *Client) SetLeverage(v SetLeverage) Response[bool] {
+	return v.Do(o)
+}

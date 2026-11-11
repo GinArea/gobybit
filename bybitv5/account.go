@@ -146,3 +146,30 @@ func (o GetTransactionLog) Do(c *Client) Response[[]TransactionLog] {
 func (o *Client) GetTransactionLog(v GetTransactionLog) Response[[]TransactionLog] {
 	return v.Do(o)
 }
+
+// Get Transferable Amount (Unified)
+// https://bybit-exchange.github.io/docs/v5/account/unified-trans-amnt
+//
+// The amount of a coin that can be transferred out of the Unified wallet.
+//
+//	coinName Required string Coin name, uppercase only. Up to 20 coins, comma separated
+type GetTransferableAmount struct {
+	CoinName string
+}
+
+// TransferableAmount keeps the amounts as the strings sent by the exchange.
+//
+//	AvailableWithdrawal    amount of the first requested coin
+//	AvailableWithdrawalMap amount of every requested coin, keyed by coin name
+type TransferableAmount struct {
+	AvailableWithdrawal    string
+	AvailableWithdrawalMap map[string]string
+}
+
+func (o GetTransferableAmount) Do(c *Client) Response[TransferableAmount] {
+	return Get(c.account(), "withdrawal", o, forward[TransferableAmount])
+}
+
+func (o *Client) GetTransferableAmount(v GetTransferableAmount) Response[TransferableAmount] {
+	return v.Do(o)
+}

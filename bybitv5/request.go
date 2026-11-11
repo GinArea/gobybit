@@ -9,13 +9,31 @@ import (
 	"github.com/msw-x/moon/uhttp"
 )
 
+// rawJsonBody is implemented by POST requests that build their JSON body
+// themselves. The default path lower-cases the first letter of every JSON
+// key at any depth, so a request that must send a key starting with a
+// capital letter (for example "ContractTrade" inside "permissions") cannot
+// use it. A body returned by jsonBody is sent and signed as is.
+type rawJsonBody interface {
+	jsonBody() ([]byte, error)
+}
+
 func req[R, T any](c *Client, method string, path string, request any, transform func(R) (T, error), sign bool) (r Response[T]) {
 	var perf *uhttp.Performer
 	switch method {
 	case http.MethodGet:
 		perf = c.c.Get(path).Params(request)
 	case http.MethodPost:
-		perf = c.c.Post(path).Json(request)
+		if raw, ok := request.(rawJsonBody); ok {
+			body, err := raw.jsonBody()
+			if err != nil {
+				r.Error = err
+				return
+			}
+			perf = c.c.Post(path).ContentTypeJson().Body(body)
+		} else {
+			perf = c.c.Post(path).Json(request)
+		}
 	default:
 		r.Error = fmt.Errorf("forbidden method: %s", method)
 		return

@@ -126,3 +126,35 @@ func (o *Error) PositionModeSwitchBlocked() bool {
 func (o *Error) HedgeModeNotSupported() bool {
 	return o.Code == 110029 // Hedge mode is not supported for this symbol
 }
+
+func (o *Error) LeverageNotModified() bool {
+	return o.Code == 110043 // Set leverage has not been modified
+}
+
+func (o *Error) TransferBalanceNotEnough() bool {
+	codes := []int{
+		131212, // user insufficient balance
+		131228, // your balance is not enough. Please check transfer safe amount
+	}
+	return slices.Contains(codes, o.Code)
+}
+
+func (o *Error) TransferIdExists() bool {
+	return o.Code == 131214 // TransferId exist
+}
+
+func (o *Error) SubMemberTransferDenied() bool {
+	return o.Code == 131227 // subaccount do not have universal transfer permission
+}
+
+func (o *Error) SubMemberHasAssets() bool {
+	return o.Code == 141025 // This subaccount has assets and cannot be deleted
+}
+
+func (o *Error) SubMemberNotBelongs() bool {
+	codes := []int{
+		40021,  // SubMemberId is not match MainMemberId
+		500010, // The subaccount specified does not belong to the parent account
+	}
+	return slices.Contains(codes, o.Code)
+}
